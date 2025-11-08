@@ -1,1 +1,16 @@
- 
+{
+  "name": "wdmmgv2-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WDMMG v2 Monorepo",
+  "workspaces": [
+    "packages/0_api-gateway",
+    "packages/web-client"
+  ],
+  "scripts": {
+    "start:backend": "npm run start -w packages/0_api-gateway",
+    "install:all": "npm install"
+  },
+  "author": "",
+  "license": "ISC"
+} 
