@@ -16,4 +16,4 @@ router.post(
     scanReceiptController                 // Controller handles the logic
 );
 
-export default router; 
+export default router;

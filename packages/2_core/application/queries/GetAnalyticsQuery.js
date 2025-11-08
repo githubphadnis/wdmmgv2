@@ -14,9 +14,6 @@ export class GetAnalyticsQueryHandler {
     async execute(query) {
         const { userId } = query;
         
-        // This is a placeholder query. In a real app, you'd join with
-        // a 'categories' table or use a 'category' column on 'receipt_items'.
-        // For now, we'll assume a simple structure.
         const analyticsQuery = `
             SELECT 
                 COALESCE(i.category, 'Uncategorized') as category, 
@@ -34,15 +31,11 @@ export class GetAnalyticsQueryHandler {
                 total DESC;
         `;
         
-        // NOTE: This query assumes you have a 'category' column on 'receipt_items'.
-        // If not, this query will fail and need to be adjusted.
-        
         try {
             const result = await dbPool.query(analyticsQuery, [userId]);
-            return result.rows; // e.g., [{category: 'Groceries', currency: 'EUR', total: '450.75'}, ...]
+            return result.rows; 
         } catch (e) {
-            console.error("Analytics query failed. Your database schema might be missing a 'category' column on 'receipt_items'.", e.message);
-            // Return empty data so the frontend doesn't break
+            console.error("Analytics query failed:", e.message);
             return []; 
         }
     }

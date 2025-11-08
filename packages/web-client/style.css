@@ -1,0 +1,140 @@
+/* Class to hide elements */
+.hidden {
+    display: none !important; 
+}
+
+/* Overall body styling for background and app container centering */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f0e3; /* Light cream/coffee background */
+    display: flex;
+    justify-content: center; /* Center horizontally */
+    align-items: flex-start; /* Align to the start vertically */
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px; /* Some padding around the entire app on large screens */
+    box-sizing: border-box;
+}
+
+/* Main grid container for the entire application layout */
+.main-grid-container {
+    display: grid;
+    /* Define grid areas for desktop layout */
+    grid-template-areas:
+        "logo_area slogan_area"
+        "scan_area dashboard_total"
+        "scan_area recent_receipts";
+    /* Define column widths: 3 parts for left, 2 parts for right */
+    grid-template-columns: 3fr 2fr; 
+    grid-gap: 20px; /* Space between grid items */
+    max-width: 1200px; /* Max width for the whole application on large screens */
+    width: 100%; /* Take full width on smaller screens, constrained by max-width */
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.15); /* More prominent shadow for the whole app */
+    border-radius: 10px;
+    background-color: #fff; /* White background for the main content area */
+    padding: 20px; /* Internal padding for the grid container */
+    box-sizing: border-box;
+}
+
+/* Assign grid areas to specific HTML elements using their IDs */
+#grid-logo-title {
+    grid-area: logo_area;
+}
+
+#grid-slogan {
+    grid-area: slogan_area;
+    position: relative; /* Needed for positioning the status dot */
+}
+
+#grid-scan-section {
+    grid-area: scan_area;
+}
+
+/* Dashboard Section itself is now a grid item and also a grid container for its children */
+#dashboardSection {
+    grid-area: dashboard_total / dashboard_total / recent_receipts / recent_receipts; /* Span from dashboard_total to recent_receipts */
+    display: grid; /* Make dashboardSection a grid container itself */
+    grid-template-rows: auto 1fr; /* One row for total, one row for list (takes remaining space) */
+    grid-template-areas:
+        "monthly_total_display"
+        "receipts_list_display";
+    grid-gap: 15px; /* Gap between monthly total and receipts list */
+}
+
+#grid-monthly-total {
+    grid-area: monthly_total_display;
+}
+
+#grid-recent-receipts {
+    grid-area: receipts_list_display;
+}
+
+
+/* Styling for generic grid items (reusing W3.CSS classes but adding specific adjustments) */
+.grid-item {
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1); /* Add subtle shadow to grid items */
+}
+
+/* Specific adjustments for content within grid items */
+.grid-item h2, .grid-item h3 {
+    margin-top: 0; 
+    margin-bottom: 10px;
+}
+
+/* Status Dot Styling */
+.status-dot {
+    width: 20px; /* Larger dot */
+    height: 20px;
+    border-radius: 50%; /* Makes it round */
+    position: absolute; /* Position absolutely within its parent */
+    top: 10px; /* Distance from top */
+    right: 10px; /* Distance from right */
+    background-color: #f44336; /* Default RED if not loaded/error */
+    border: 1px solid rgba(0,0,0,0.2);
+    box-shadow: 0 0 5px rgba(0,0,0,0.3); /* Subtle shadow for the dot */
+    display: block; /* Ensure it's visible by default */
+}
+
+/* Responsive adjustments for smaller screens (mobile-first approach) */
+@media (max-width: 768px) { /* Adjust breakpoint as needed for tablets/mobiles */
+    .main-grid-container {
+        /* Stack all items vertically on smaller screens */
+        grid-template-areas:
+            "logo_area"
+            "slogan_area"
+            "dashboard_total"
+            "recent_receipts"
+            "scan_area"; /* Scan area comes last when stacked */
+        grid-template-columns: 1fr; /* Single column */
+        grid-gap: 15px; /* Slightly less gap for smaller screens */
+        padding: 15px; /* Adjust internal padding for smaller screens */
+    }
+
+    .status-dot {
+        width: 15px; /* Smaller dot on mobile */
+        height: 15px;
+        top: 8px;
+        right: 8px;
+    }
+
+    /* Adjust button styling for smaller screens */
+    .w3-button {
+        width: 100%; /* Make buttons full width */
+        margin: 5px 0; /* Add vertical margin */
+    }
+}
+
+/* --- Analytics Modal & Chart --- */
+
+/* 1. Control the modal's size on the screen */
+#analysisModal .w3-modal-content {
+  max-width: 600px; /* A more comfortable max width for a chart */
+  width: 90%;       /* Use 90% of screen width on smaller devices */
+}
+
+/* 2. Make the chart container responsive */
+.chart-container {
+  position: relative; /* This is required by Chart.js for responsiveness */
+  height: 45vh;       /* Set height to 45% of the viewport/window height */
+  width: 100%;        /* Fill the modal horizontally */
+}

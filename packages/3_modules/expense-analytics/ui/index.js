@@ -1,6 +1,8 @@
 // packages/3_modules/expense-analytics/ui/index.js
-import { api } from '../../../web-client/src/core/ApiService.js';
-import { ui } from '../../../web-client/src/core/UiService.js';
+import { api } from '/web-client/src/core/ApiService.js';
+import { ui } from '/web-client/src/core/UiService.js';
+
+// (Rest of the file is the same...)
 // Note: Assumes Chart.js is loaded via a <script> tag in your HTML
 // Otherwise, you would import it: import Chart from 'chart.js/auto';
 

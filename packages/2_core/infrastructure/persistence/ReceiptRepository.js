@@ -53,6 +53,4 @@ export class ReceiptRepository {
             client.release();
         }
     }
-
-    // ... (Other methods like findById, findByUser, etc. would go here) ...
-} 
+}

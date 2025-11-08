@@ -1,7 +1,9 @@
 // packages/3_modules/dashboard/ui/index.js
-import { api } from '../../../web-client/src/core/ApiService.js';
-import { ui } from '../../../web-client/src/core/UiService.js';
-import { store } from '../../../web-client/src/state/Store.js';
+import { api } from '/web-client/src/core/ApiService.js';
+import { ui } from '/web-client/src/core/UiService.js';
+import { store } from '/web-client/src/state/Store.js';
+
+// (Rest of the file is the same...)
 
 // Module-specific DOM elements
 let monthlyTotalDisplay;

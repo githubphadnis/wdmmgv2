@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WDMMG Receipt Processor</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css" />
+  
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <div class="main-grid-container w3-container w3-margin w3-card-4 w3-light-grey w3-padding">
+    <div id="grid-logo-title" class="grid-item w3-panel w3-brown w3-padding w3-round-large w3-margin-bottom w3-center">
+      <h2 class="w3-center w3-text-white">Logo / WDMMG</h2>
+    </div>
+    <div id="grid-slogan" class="grid-item w3-panel w3-brown w3-padding w3-round-large w3-margin-bottom w3-center">
+      <h2 class="w3-center w3-text-white">"Where does my Money Go??"</h2>
+      <button id="analysisButton" class="w3-button w3-teal w3-round-large">Spend Analysis</button>
+    </div>
+
+    <div id="grid-scan-section" class="grid-item w3-panel w3-white w3-padding w3-round-large w3-margin-bottom">
+      <h2 class="w3-text-teal">Upload Your Receipt</h2>
+      <input class="w3-input w3-border w3-round w3-margin-bottom" type="file" id="receiptImageInput" accept="image/*" multiple />
+      <div class="w3-bar">
+        <button class="w3-button w3-blue w3-round w3-large" id="scanButton">Scan Receipt</button>
+        
+                <button class="w3-button w3-amber w3-round w3-large w3-margin-left" id="manualEntryBtn">Enter Manually</button>
+      </div>
+      <div id="resultsSection" class="results-section hidden w3-margin-top">
+        <h2 class="w3-text-teal">Parsed Data for Review:</h2>
+        <h3>Raw OCR Text:</h3>
+        <pre class="w3-border w3-padding w3-light-grey w3-small" id="rawOcrTextDisplay"></pre>
+        <h3>Parsed Fields:</h3>
+        <div class="w3-border w3-padding w3-light-grey w3-responsive">
+          <div id="parsedDataDisplay"></div>
+        </div>
+        <div class="w3-bar w3-margin-top">
+          <button class="w3-button w3-green w3-round w3-bar-item w3-mobile" id="editButton" style="display: none;">Edit Data</button>
+          <button class="w3-button w3-blue w3-round w3-bar-item w3-mobile" id="saveButton" style="display: none;">Save Finalized Receipt</button>
+          <button class="w3-button w3-red w3-round w3-bar-item w3-mobile" id="cancelEditButton" style="display: none;">Cancel Edit</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboardSection" class="grid-item w3-panel w3-white w3-padding w3-round-large w3-margin-bottom dashboard-sub-grid">
+      <div id="grid-monthly-total" class="w3-container w3-margin-bottom">
+        <h3 class="w3-text-dark-grey">Total Spent This Month:</h3>
+        <div id="monthlyTotalDisplay"></div>
+      </div>
+      <div id="grid-recent-receipts" class="w3-container">
+        <h3 class="w3-text-dark-grey">Last 5 Receipts:</h3>
+        <ul id="lastReceiptsList" class="w3-ul w3-border w3-round-large"></ul>
+        <button class="w3-button w3-light-grey w3-round w3-margin-top w3-block" id="refreshDashboardButton">Refresh Dashboard</button>
+      </div>
+    </div>
+
+    <div class="message-area w3-panel w3-padding w3-round-large w3-margin-top" style="display: none;" id="statusMessageContainer">
+      <p id="statusMessage" class="w3-text-dark-grey w3-center"></p>
+    </div>
+  </div>
+
+  <div style="position:fixed; bottom:10px; right:10px;" title="Status">
+    <span class="w3-green w3-circle" id="statusIndicatorDot" style="display:inline-block; width:10px; height:10px;"></span>
+  </div>
+
+    <div id="manualModal" class="w3-modal">
+    <div class="w3-modal-content w3-animate-top w3-card-4" style="max-width:900px">
+      <header class="w3-container w3-brown">
+                <span onclick="document.getElementById('manualModal').style.display='none'"
+              class="w3-button w3-display-topright">&times;</span>
+        <h3 class="w3-text-white">Manual Receipt Entry</h3>
+      </header>
+      <div class="w3-container w3-padding">
+        <div class="w3-row-padding">
+          <div class="w3-half">
+            <label>Store Name</label>
+            <input id="manualStore" class="w3-input w3-border w3-round" placeholder="e.g., SARVODAYA STORES" />
+          </div>
+          <div class="w3-half">
+            <label>Purchase Date & Time</label>
+            <input id="manualDate" type="datetime-local" class="w3-input w3-border w3-round" />
+          </div>
+        </div>
+        <div class="w3-row-padding w3-margin-top">
+          <div class="w3-third">
+            <label>Currency</label>
+            <select id="manualCurrency" class="w3-select w3-border w3-round">
+              <option value="INR">INR</option>
+              <option value="EUR" selected>EUR</option>
+              <option value="USD">USD</option>
+              <option value="">Other / Unknown</option>
+            </select>
+          </div>
+          <div class="w3-third">
+            <label>Total</label>
+            <input id="manualTotal" type="number" step="0.01" class="w3-input w3-border w3-round" placeholder="0.00" />
+          </div>
+        </div>
+        <h4 class="w3-margin-top">Items</h4>
+    D     <div id="manualItemsContainer" class="w3-margin-bottom"></div>
+        <button class="w3-button w3-small w3-grey w3-round" id="addItemBtn">+ Add Item</button>
+        <div class="w3-bar w3-margin-top">
+          <button class="w3-button w3-green w3-round w3-bar-item" id="saveManualBtn">Save</button>
+          <button class="w3-button w3-red w3-round w3-bar-item"
+                  onclick="document.getElementById('manualModal').style.display='none'">Cancel</button>
+A       </div>
+      </div>
+    </div>
+  </div>
+
+    <div id="analysisModal" class="w3-modal">
+    <div class="w3-modal-content w3-animate-top w3-card-4">
+      <header class="w3-container w3-teal">
+                <span onclick="document.getElementById('analysisModal').style.display='none'"
+              class="w3-button w3-display-topright">&times;</span>
+        <h2>Spend Analysis</h2>
+      </header>
+      <div class="w3-container w3-padding">
+        <h3>Spending by Category (EUR)</h3>
+        <div class="chart-container">
+          <canvas id="categoryChartCanvas"></canvas>
+Container
+        </div>
+      </div>
+      <footer class="w3-container w3-teal w3-padding">
+        <p>Analytics Dashboard</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script src="src/app.js" type="module"></script>
+
+</body>
+</html>

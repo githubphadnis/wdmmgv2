@@ -1,73 +1,81 @@
 // packages/3_modules/receipt-scanner/ui/index.js
-import { api } from '../../../web-client/src/core/ApiService.js';
-import { ui } from '../../../web-client/src/core/UiService.js';
-import { store } from '../../../web-client/src/state/Store.js';
+import { api } from '/web-client/src/core/ApiService.js';
+import { ui } from '/web-client/src/core/UiService.js';
+import { store } from '/web-client/src/state/Store.js';
 
 // Module-specific DOM elements
 let receiptImageInput, scanButton, editButton, saveButton, cancelEditButton,
     rawOcrTextDisplay, parsedDataDisplay, resultsSection;
 
-// This is the old `handleScanReceipt`
 async function handleScan() {
-    const files = receiptImageInput.files;
+    console.log('[handleScan] Function started.'); 
+    
+    const files = Array.from(receiptImageInput.files);
     if (!files || files.length === 0) {
+        console.log('[handleScan] Exiting: No files selected.'); 
         return ui.showStatus('Please select one or more image files.', 'error');
     }
 
+    console.log(`[handleScan] ${files.length} file(s) selected.`); 
     scanButton.disabled = true;
-    resetScanUI(false); // Use our local reset function
+    resetScanUI(false); 
 
     let successCount = 0;
     let errorCount = 0;
 
-    // --- Batch Processing Logic ---
+    console.log('[handleScan] Entering batch processing loop...'); 
     for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        ui.showStatus(`Scanning ${i + 1} of ${files.length}: ${file.name}...`, 'info');
-
+        console.log(`[handleScan] Processing file ${i + 1}: ${file.name}`); 
+        ui.showStatus(`Scanning ${i + 1} of ${files.length}: ${file.name}...`);
+        
         const formData = new FormData();
         formData.append('receiptImage', file);
 
+        console.log('[handleScan] FormData created. Calling api.scanReceipt...'); 
+
         try {
-            const data = await api.scanReceipt(formData); // Use ApiService
+            const data = await api.scanReceipt(formData); 
+            console.log('[handleScan] API call successful.', data); 
             
-            // Check if data is complete enough for auto-save
             if (isDataComplete(data.parsedData)) {
+                console.log('[handleScan] Data is complete, auto-saving...'); 
                 ui.showStatus(`Scan ${i + 1} complete. Auto-saving...`, 'info');
                 
-                // Add the raw OCR text before saving
                 const dataToSave = {
                     ...data.parsedData,
                     rawOcrText: data.rawOcrText
                 };
 
-                await api.saveReceipt(dataToSave); // Use ApiService
-                store.dispatch('receipt.saved', { source: 'scan-auto' }); // Notify other modules
+                await api.saveReceipt(dataToSave); 
+                store.dispatch('receipt.saved', { source: 'scan-auto' }); 
                 successCount++;
 
             } else {
-                // If only one file was uploaded, show it for manual review
+                console.log('[handleScan] Data incomplete, requires review.'); 
                 if (files.length === 1) {
                     ui.showStatus('Scan complete. Please review data.', 'info');
-                    // Save data to the global store for other modules (like review/edit)
-                    store.dispatch('SET_PARSED_DATA', { data: data.parsedData, rawOcrText: data.rawOcrText });
+                    store.dispatch('SET_PARSED_DATA', { data: data.parsedData, rawOcrText: data.rawOcrText }); 
                     
-                    // Display the data
+                    // --- THIS IS THE FIX ---
+                    // Use inline styles to override CSS
                     displayParsedDataForReview(data.parsedData);
-                    rawOcrTextDisplay.textContent = data.rawOcrText;
-                    resultsSection.classList.remove('hidden');
-                    editButton.style.display = 'inline-block'; // Show edit button
+                    if (rawOcrTextDisplay) rawOcrTextDisplay.textContent = data.rawOcrText; 
+                    if (resultsSection) resultsSection.style.display = 'block';
+                    if (editButton) editButton.style.display = 'inline-block';
+                    // --- END FIX ---
                 } else {
-                    console.warn(`Receipt ${file.name} requires manual review, skipped in batch.`);
+                    console.warn(`[handleScan] Receipt ${file.name} requires manual review, skipped in batch.`);
                     errorCount++;
                 }
             }
         } catch (error) {
-            console.error(`Error scanning ${file.name}:`, error);
-            ui.showStatus(`Error scanning ${file.name}: ${error.message}`, 'error');
+            console.error(`[handleScan] API call failed for ${file.name}:`, error); 
             errorCount++;
         }
     }
+    
+    console.log('[handleScan] Loop finished.'); 
     
     if (files.length > 1) {
         ui.showStatus(`Batch complete! Auto-saved: ${successCount}. Skipped/Failed: ${errorCount}.`, 'success');
@@ -75,28 +83,29 @@ async function handleScan() {
         ui.showStatus('Receipt scanned and auto-saved!', 'success');
     }
     
-    resetScanUI(false); // Clear file input
+    resetScanUI(false); 
     scanButton.disabled = false;
+    console.log('[handleScan] Function finished.'); 
 }
 
-// This is the old `resetUI`, now scoped to the scanner
 function resetScanUI(clearStatus = true) {
-    receiptImageInput.value = '';
-    rawOcrTextDisplay.textContent = '';
-    parsedDataDisplay.innerHTML = '';
-    resultsSection.classList.add('hidden');
-    editButton.style.display = 'none';
-    saveButton.style.display = 'none';
-    cancelEditButton.style.display = 'none';
-    if (clearStatus) ui.showStatus('Ready for new scan.');
+    if (receiptImageInput) receiptImageInput.value = '';
+    if (rawOcrTextDisplay) rawOcrTextDisplay.textContent = '';
+    if (parsedDataDisplay) parsedDataDisplay.innerHTML = '';
     
-    // Clear data from the global store
+    // --- THIS IS THE FIX ---
+    // Use inline styles to hide elements
+    if (resultsSection) resultsSection.style.display = 'none';
+    if (editButton) editButton.style.display = 'none';
+    if (saveButton) saveButton.style.display = 'none';
+    if (cancelEditButton) cancelEditButton.style.display = 'none';
+    // --- END FIX ---
+
+    if (clearStatus) ui.showStatus('Ready for new scan.');
     store.dispatch('CLEAR_PARSED_DATA');
 }
 
-// --- Helper Functions (copied from main.js) ---
-
-// Checks if data is good enough for auto-save
+// --- (Helper functions: isDataComplete, displayParsedDataForReview, makeParsedDataEditable are unchanged) ---
 function isDataComplete(data) {
     if (!data || !data.store_name || !data.purchase_date || data.total == null) return false;
     if (!data.items || !Array.isArray(data.items) || data.items.length === 0) return false;
@@ -106,8 +115,8 @@ function isDataComplete(data) {
     return true;
 }
 
-// Renders the read-only review (old `displayParsedDataForReview`)
 function displayParsedDataForReview(data) {
+    if (!parsedDataDisplay) return;
     parsedDataDisplay.innerHTML = ''; // Clear
     const createField = (label, value) => {
         const div = document.createElement('div');
@@ -131,10 +140,9 @@ function displayParsedDataForReview(data) {
     });
 }
 
-// Renders the editable form (old `makeParsedDataEditable`)
 function makeParsedDataEditable() {
     const { currentParsedData } = store.getState();
-    if (!currentParsedData) return;
+    if (!currentParsedData || !parsedDataDisplay) return;
 
     parsedDataDisplay.innerHTML = ''; // Clear
     const createEditableField = (label, value, type = 'text', fieldName) => {
@@ -174,25 +182,26 @@ function makeParsedDataEditable() {
     });
 }
 
-// --- Event Handlers for Edit/Save/Cancel ---
-
+// --- THIS IS THE FIX ---
+// Use inline styles to toggle button visibility
 function handleEditClick() {
     makeParsedDataEditable();
-    editButton.style.display = 'none';
-    saveButton.style.display = 'inline-block';
-    cancelEditButton.style.display = 'inline-block';
+    if (editButton) editButton.style.display = 'none';
+    if (saveButton) saveButton.style.display = 'inline-block';
+    if (cancelEditButton) cancelEditButton.style.display = 'inline-block';
 }
 
 function handleCancelClick() {
     const { currentParsedData } = store.getState();
     displayParsedDataForReview(currentParsedData);
-    editButton.style.display = 'inline-block';
-    saveButton.style.display = 'none';
-    cancelEditButton.style.display = 'none';
+    if (editButton) editButton.style.display = 'inline-block';
+    if (saveButton) saveButton.style.display = 'none';
+    if (cancelEditButton) cancelEditButton.style.display = 'none';
 }
+// --- END FIX ---
+
 
 async function handleSaveClick() {
-    // 1. Collect all the data from the editable fields
     const updatedData = {
         store_name: document.querySelector('[data-field="store_name"]').value,
         purchase_date: document.querySelector('[data-field="purchase_date"]').value,
@@ -210,14 +219,12 @@ async function handleSaveClick() {
         });
     });
 
-    // 2. Add the raw OCR text from the store
     const { currentRawOcrText } = store.getState();
     updatedData.rawOcrText = currentRawOcrText;
 
-    // 3. Save via the API
     ui.showStatus('Saving reviewed data...', 'info');
-    saveButton.disabled = true;
-    cancelEditButton.disabled = true;
+    if (saveButton) saveButton.disabled = true;
+    if (cancelEditButton) cancelEditButton.disabled = true;
     
     try {
         await api.saveReceipt(updatedData);
@@ -226,13 +233,15 @@ async function handleSaveClick() {
         resetScanUI(true); // Clear everything
     } catch (error) {
         ui.showStatus(`Error saving: ${error.message}`, 'error');
-        saveButton.disabled = false;
-        cancelEditButton.disabled = false;
+        if (saveButton) saveButton.disabled = false;
+        if (cancelEditButton) cancelEditButton.disabled = false;
     }
 }
 
-// This is the main init function called by app.js
+
 export function initScanner() {
+    console.log('[initScanner] Initializing scanner module...');
+    
     // 1. DOM Lookups
     receiptImageInput = document.getElementById('receiptImageInput');
     scanButton = document.getElementById('scanButton');
@@ -243,9 +252,26 @@ export function initScanner() {
     parsedDataDisplay = document.getElementById('parsedDataDisplay');
     resultsSection = document.getElementById('resultsSection');
 
-    // 2. Event Listeners
-    scanButton.addEventListener('click', handleScan);
-    editButton.addEventListener('click', handleEditClick);
-    saveButton.addEventListener('click', handleSaveClick);
-    cancelEditButton.addEventListener('click', handleCancelClick);
-} 
+    // 2. Check which elements were found (Log errors for missing ones)
+    if (!receiptImageInput) console.error("❌ [initScanner] 'receiptImageInput' not found!");
+    if (!scanButton) console.error("❌ [initScanner] 'scanButton' not found!");
+    if (!editButton) console.error("❌ [initScanner] 'editButton' not found!");
+    if (!saveButton) console.error("❌ [initScanner] 'saveButton' not found!");
+    if (!cancelEditButton) console.error("❌ [initScanner] 'cancelEditButton' not found!");
+    if (!rawOcrTextDisplay) console.error("❌ [initScanner] 'rawOcrTextDisplay' not found!");
+    if (!parsedDataDisplay) console.error("❌ [initScanner] 'parsedDataDisplay' not found!");
+    if (!resultsSection) console.error("❌ [initScanner] 'resultsSection' not found!");
+    
+    // 3. Event Listeners (Only add if the element was found)
+    if (scanButton) {
+        scanButton.addEventListener('click', handleScan);
+    } else {
+        console.error('❌ [initScanner] Cannot add listener to "scanButton" because it was not found.');
+    }
+    
+    if (editButton) editButton.addEventListener('click', handleEditClick);
+    if (saveButton) saveButton.addEventListener('click', handleSaveClick);
+    if (cancelEditButton) cancelEditButton.addEventListener('click', handleCancelClick);
+    
+    console.log('[initScanner] Scanner module initialized.');
+}

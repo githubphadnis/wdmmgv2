@@ -1,5 +1,5 @@
 // packages/3_modules/receipt-scanner/api/controllers/scanController.js
-import { ScanService } from '../services/scanService.js';
+import { ScanService } from '../../services/scanService.js';
 
 // In a real app, this service would be "injected"
 const scanService = new ScanService();
@@ -27,4 +27,4 @@ export const scanReceiptController = async (req, res) => {
             error: error.message 
         });
     }
-}; 
+};

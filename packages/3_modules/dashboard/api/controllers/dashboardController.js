@@ -1,4 +1,4 @@
- // packages/3_modules/dashboard/api/controllers/dashboardController.js
+// packages/3_modules/dashboard/api/controllers/dashboardController.js
 import { GetDashboardDataQuery, GetDashboardDataQueryHandler } from '../../../../2_core/application/queries/GetDashboardDataQuery.js';
 
 // In a real app, this handler would be "injected" (passed in)

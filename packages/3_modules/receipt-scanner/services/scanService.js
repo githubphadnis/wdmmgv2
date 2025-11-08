@@ -1,7 +1,4 @@
 // packages/3_modules/receipt-scanner/services/scanService.js
-
-// TODO: You will need to import your actual OCR/AI service implementations
-// For now, we import the classes we defined in the plan
 import { OcrService } from '../../../2_core/infrastructure/external/OcrService.js';
 import { AiParsingService } from '../../../2_core/infrastructure/external/AiParsingService.js';
 
@@ -50,4 +47,4 @@ export class ScanService {
             originalImageBase64: base64Image
         };
     }
-} 
+}

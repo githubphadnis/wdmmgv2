@@ -36,7 +36,7 @@ export class GetDashboardDataQueryHandler {
 
         return {
             lastReceipts: receiptsResult.rows,
-            monthlyTotal: totalResult.rows // Returns an array, e.g., [{currency: 'EUR', total: 120.50}]
+            monthlyTotal: totalResult.rows 
         };
     }
-} 
+}
